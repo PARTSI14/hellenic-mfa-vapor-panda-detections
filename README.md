@@ -1,6 +1,6 @@
 # Hellenic MFA / VAPOR PANDA — Detection Pack
 
-![Threat brief](docs/hellenic_mfa_threat_brief_light.png)
+![Threat brief](hellenic_mfa_threat_brief_light.png)
 Behaviour-based detections, hunts and an IR playbook for the **November 2026 cyberattack on the Greek
 Ministry of Foreign Affairs (ΥΠΕΞ) and Ministry of Justice**. The pack is built around the intrusion chain
 CrowdStrike published for a compromised Greek government entity in its VAPOR PANDA / ARTEX report.
