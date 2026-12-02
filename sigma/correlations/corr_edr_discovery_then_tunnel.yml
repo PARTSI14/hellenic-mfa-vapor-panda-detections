@@ -1,0 +1,22 @@
+title: EDR Discovery Followed by Tunnel Tool on Same Host
+id: 1c6a9e3d-7b4f-4a8c-9d2e-3c7f2b0e8a13
+status: experimental
+description: |
+  Temporal correlation: EDR sensor presence discovery followed within 60 minutes by Chisel/SoftEther
+  tunnel execution on the same host. This mirrors the VAPOR PANDA pattern of checking for the
+  EDR sensor and then establishing tunnelled C2 on hosts where it is absent (or not yet blocking).
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+correlation:
+  type: temporal_ordered
+  rules:
+    - 9e3b7a1c-5d2f-4e8a-b4c9-5a8d4f2c0e05   # proc_creation_win_edr_presence_discovery
+    - 1f6a8b3c-9d2e-4a5f-8c7b-3e5b2d0a8c03   # proc_creation_win_chisel_softether_tunnel
+  group-by:
+    - Computer
+  timespan: 60m
+falsepositives:
+  - Red team exercises.
+level: critical

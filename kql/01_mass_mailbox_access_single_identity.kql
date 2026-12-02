@@ -1,0 +1,25 @@
+// Title:  One identity reading many mailboxes (forged admin token / app-only access)
+// Why:    In the Greek government case, VAPOR PANDA forged a mail-server administrator token from
+//         unrotated 2022 keys and read user mailboxes (CrowdStrike, Oct 2026).
+// Tables: OfficeActivity (Exchange Online, MailItemsAccessed requires audit (Premium) / E5 or equivalent)
+// ATT&CK: T1114.002, T1606
+// Tune:   MinMailboxes; exclude backup, eDiscovery and journaling service principals.
+let Lookback = 1d;
+let Window = 1h;
+let MinMailboxes = 5;
+let AllowedActors = dynamic(["backup-svc@contoso.gr", "ediscovery-svc@contoso.gr"]);
+OfficeActivity
+| where TimeGenerated > ago(Lookback)
+| where Operation == "MailItemsAccessed"
+| extend Actor = coalesce(UserId, tostring(parse_json(tostring(AppAccessContext)).ClientAppId))
+| extend MailboxOwner = coalesce(MailboxOwnerUPN, tostring(parse_json(tostring(Item)).MailboxOwnerUPN))
+| where isnotempty(MailboxOwner) and Actor !in~ (AllowedActors)
+| where Actor !~ MailboxOwner
+| summarize Mailboxes = dcount(MailboxOwner),
+            MailboxList = make_set(MailboxOwner, 50),
+            ClientIPs = make_set(ClientIP, 20),
+            LogonTypes = make_set(LogonType, 5),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+            by Actor, bin(TimeGenerated, Window)
+| where Mailboxes >= MinMailboxes
+| order by Mailboxes desc

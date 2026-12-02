@@ -1,0 +1,50 @@
+title: Chisel or SoftEther Tunnel Client Execution
+id: 1f6a8b3c-9d2e-4a5f-8c7b-3e5b2d0a8c03
+status: experimental
+description: |
+  Detects command lines characteristic of the Chisel reverse tunnel (client mode with R: or socks
+  remotes) and SoftEther VPN client/bridge binaries running from user-writable paths. VAPOR PANDA
+  used Chisel and SoftEther to tunnel C2 and operator traffic (CrowdStrike, Oct 2026).
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+  - https://github.com/jpillora/chisel
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.command-and-control
+  - attack.t1572
+  - attack.t1090
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_chisel_cli:
+    CommandLine|contains: ' client '
+    CommandLine|contains|all:
+      - 'http'
+  selection_chisel_remote:
+    CommandLine|contains:
+      - ' R:'
+      - ' r:'
+      - ' socks'
+      - ':socks'
+      - '--fingerprint'
+      - '--auth '
+  selection_chisel_name:
+    - Image|endswith: '\chisel.exe'
+    - OriginalFileName: 'chisel.exe'
+  selection_softether:
+    Image|endswith:
+      - '\vpnclient.exe'
+      - '\vpnbridge.exe'
+      - '\vpnserver.exe'
+      - '\vpncmd.exe'
+  filter_softether_installed:
+    Image|startswith:
+      - 'C:\Program Files\SoftEther VPN'
+      - 'C:\Program Files (x86)\SoftEther VPN'
+  condition: (selection_chisel_cli and selection_chisel_remote) or selection_chisel_name or (selection_softether and not filter_softether_installed)
+falsepositives:
+  - Red team / penetration testing engagements.
+  - Administrators using Chisel for legitimate port forwarding (should be rare and documented).
+level: high

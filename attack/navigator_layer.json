@@ -1,0 +1,184 @@
+{
+  "name": "VAPOR PANDA / ARTEX - Hellenic MFA detection coverage",
+  "versions": {
+    "attack": "18",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Red = steps reported in the Greek government entity case (CrowdStrike, Oct 2026). Blue = other campaign TTPs covered by this repo.",
+  "techniques": [
+    {
+      "techniqueID": "T1588.007",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1078",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1133",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1190",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1651",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1505.003",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1134.001",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1574.001",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1036.005",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1606",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1606.002",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.005",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552.001",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1555",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1518.001",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1082",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1016",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1033",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1580",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1526",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1114.002",
+      "color": "#e5534b",
+      "comment": "Greek case",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1572",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1090.003",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.001",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.002",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098.003",
+      "color": "#4c8dff",
+      "comment": "Campaign TTP",
+      "enabled": true
+    }
+  ],
+  "legendItems": [
+    {
+      "label": "Reported in Greek case",
+      "color": "#e5534b"
+    },
+    {
+      "label": "Other VAPOR PANDA/ARTEX TTP",
+      "color": "#4c8dff"
+    }
+  ]
+}

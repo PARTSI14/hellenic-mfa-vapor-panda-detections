@@ -1,0 +1,21 @@
+// Title:  VPN configuration / client key files sent by email
+// Why:    The agent found VPN configurations in a user's Sent Items and combined them with a VPN
+//         client key from a May 2024 email leak to reach the internal network (CrowdStrike, Oct 2026).
+//         Any VPN profile or key that ever travelled by email should be treated as exposed.
+// Tables: EmailAttachmentInfo, EmailEvents (Defender for Office 365)
+// ATT&CK: T1552.001, T1133
+let Lookback = 30d;
+let VpnExt = dynamic(["ovpn", "pcf", "wg", "conf", "p12", "pfx", "mobileconfig", "sswan", "tblk", "pem", "key", "crt", "nmconnection"]);
+let VpnNameHints = dynamic(["vpn", "forticlient", "globalprotect", "anyconnect", "openvpn", "wireguard", "softether", "ipsec", "client-cert", "remote-access"]);
+EmailAttachmentInfo
+| where Timestamp > ago(Lookback)
+| extend Ext = tolower(tostring(split(FileName, ".")[-1]))
+| where Ext in (VpnExt) or FileName has_any (VpnNameHints)
+| where not(Ext == "conf" and not(FileName has_any (VpnNameHints)))   // .conf alone is too noisy
+| join kind=inner (
+    EmailEvents
+    | where Timestamp > ago(Lookback)
+    | project NetworkMessageId, RecipientEmailAddress, EmailDirection, Subject, DeliveryAction
+  ) on NetworkMessageId, RecipientEmailAddress
+| project Timestamp, SenderFromAddress, RecipientEmailAddress, EmailDirection, Subject, FileName, FileType, SHA256, DeliveryAction
+| order by Timestamp desc

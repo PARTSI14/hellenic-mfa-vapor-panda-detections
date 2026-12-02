@@ -1,0 +1,18 @@
+// Title:  Cloud Instance Metadata Service reached by a web/app server process
+// Why:    In one ARTEX intrusion an XXE flaw was used to reach the cloud IMDS and steal a role that
+//         could run commands on thousands of instances (CrowdStrike, Oct 2026). Web processes should
+//         almost never talk to 169.254.169.254 directly.
+// Tables: DeviceNetworkEvents (Defender for Endpoint, Windows + Linux)
+// ATT&CK: T1552.005, T1190
+let Lookback = 7d;
+let WebProcs = dynamic(["java", "java.exe", "w3wp.exe", "php-fpm", "php", "php-cgi.exe", "httpd", "nginx", "node", "node.exe",
+                        "python", "python3", "gunicorn", "uwsgi", "dotnet", "tomcat", "catalina"]);
+DeviceNetworkEvents
+| where Timestamp > ago(Lookback)
+| where RemoteIP in ("169.254.169.254", "fd00:ec2::254") or RemoteUrl has "metadata.google.internal"
+| extend Proc = tolower(InitiatingProcessFileName)
+| where Proc in (WebProcs) or InitiatingProcessParentFileName in~ (WebProcs)
+| summarize Hits = count(), Urls = make_set(RemoteUrl, 10), Ports = make_set(RemotePort),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+            by DeviceName, InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName
+| order by Hits desc

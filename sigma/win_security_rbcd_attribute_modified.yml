@@ -1,0 +1,25 @@
+title: Resource-Based Constrained Delegation Attribute Modified
+id: 2d8f4c6a-7e1b-4b3d-9f2a-6b9e5a3d1f06
+status: experimental
+description: |
+  Detects writes to msDS-AllowedToActOnBehalfOfOtherIdentity on a computer object (Event 5136).
+  VAPOR PANDA abused resource-based constrained delegation (RBCD) to impersonate a privileged account.
+  Requires "Audit Directory Service Changes" and a SACL on computer objects.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.privilege-escalation
+  - attack.t1134.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5136
+    AttributeLDAPDisplayName: 'msDS-AllowedToActOnBehalfOfOtherIdentity'
+  condition: selection
+falsepositives:
+  - Legitimate delegation changes by AD administrators (should be change-managed and rare).
+level: high

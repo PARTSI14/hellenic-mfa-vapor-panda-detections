@@ -1,0 +1,13 @@
+type,value,description,source,first_published
+domain,nginxmysql.com,BLOODALCHEMY C2,CrowdStrike,2026-10-29
+ipv4,45.153.126.223,BLOODALCHEMY C2 (nginxmysql.com),CrowdStrike,2026-10-29
+domain,sqlserver-sqlite.com,BLOODALCHEMY C2,CrowdStrike,2026-10-29
+ipv4,89.46.234.50,BLOODALCHEMY C2 (sqlserver-sqlite.com),CrowdStrike,2026-10-29
+domain,www.ddduuuppp.com,BLOODALCHEMY C2,CrowdStrike,2026-10-29
+ipv4,192.121.47.20,BLOODALCHEMY C2 (www.ddduuuppp.com),CrowdStrike,2026-10-29
+sha256,49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068,GameHook binary renamed svchost.exe,CrowdStrike,2026-10-29
+sha256,3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4,Loader graphics-hook-filter64.dll,CrowdStrike,2026-10-29
+sha256,364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab,Encrypted payload graphics-hook_config.bin,CrowdStrike,2026-10-29
+path,C:\ProgramData\artx5v\,ARTEX working directory (lead not proof),CrowdStrike,2026-10-29
+string,art18-,ARTEX administration-command comment prefix (lead not proof),CrowdStrike,2026-10-29
+string,artx,ARTEX command-line / cloud role prefix (lead not proof),CrowdStrike,2026-10-29

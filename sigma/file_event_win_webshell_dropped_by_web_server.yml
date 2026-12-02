@@ -1,0 +1,45 @@
+title: Script File Written to Web Root by Web Server Process (Web Shell)
+id: 3e7a5d9c-1b6f-4c8e-a2d4-8d1a7c5f3b08
+status: experimental
+description: |
+  Detects a web server or application server process writing JSP/JSPX/PHP/ASPX/ASHX files. VAPOR
+  PANDA's agents wrote JSP and PHP web shells for persistence on internet-facing systems.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_writer:
+    Image|endswith:
+      - '\w3wp.exe'
+      - '\java.exe'
+      - '\javaw.exe'
+      - '\tomcat.exe'
+      - '\tomcat9.exe'
+      - '\tomcat10.exe'
+      - '\httpd.exe'
+      - '\nginx.exe'
+      - '\php-cgi.exe'
+      - '\php.exe'
+      - '\UMWorkerProcess.exe'
+  selection_ext:
+    TargetFilename|endswith:
+      - '.jsp'
+      - '.jspx'
+      - '.php'
+      - '.phtml'
+      - '.aspx'
+      - '.ashx'
+      - '.asmx'
+  filter_tomcat_work:
+    TargetFilename|contains: '\work\Catalina\'
+  condition: selection_writer and selection_ext and not filter_tomcat_work
+falsepositives:
+  - Application deployments where the app server itself unpacks archives (WAR deploys). Exclude deploy windows / paths.
+level: high

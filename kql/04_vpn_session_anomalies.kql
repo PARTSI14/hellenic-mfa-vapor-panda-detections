@@ -1,0 +1,28 @@
+// Title:  VPN logins from anonymising infrastructure, new countries, or concurrent IPs
+// Why:    VAPOR PANDA reached the internal network with a leaked VPN client key and routed traffic
+//         through Tor, SOCKS proxies and a compromised relay (CrowdStrike, Oct 2026).
+// Tables: CommonSecurityLog (Fortinet / Palo Alto / Cisco ASA via CEF) + optional TorExitNodes watchlist
+// ATT&CK: T1133, T1078, T1090.003
+// Note:   Field names differ per vendor. Mapping below covers FortiGate SSL-VPN (tunnel-up) and
+//         GlobalProtect; adjust Activity/DeviceEventClassID for your gateway.
+let Lookback = 14d;
+let Recent = 1d;
+let TorExit = _GetWatchlist('TorExitNodes') | project IP = tostring(SearchKey);
+let VpnLogins = CommonSecurityLog
+    | where TimeGenerated > ago(Lookback)
+    | where (DeviceVendor == "Fortinet" and Activity has_any ("tunnel-up", "ssl-login-success", "sslvpn_login"))
+         or (DeviceVendor == "Palo Alto Networks" and Activity has "globalprotect" and Message has "login")
+         or (DeviceVendor == "Cisco" and DeviceEventClassID in ("113039", "722022"))
+    | extend VpnUser = tolower(coalesce(DestinationUserName, SourceUserName)), SrcIP = SourceIP
+    | extend Country = tostring(geo_info_from_ip_address(SrcIP).country)
+    | project TimeGenerated, VpnUser, SrcIP, Country, DeviceVendor;
+let Baseline = VpnLogins | where TimeGenerated < ago(Recent) | summarize KnownCountries = make_set(Country) by VpnUser;
+VpnLogins
+| where TimeGenerated > ago(Recent)
+| join kind=leftouter Baseline on VpnUser
+| extend NewCountry = isempty(KnownCountries) or not(set_has_element(KnownCountries, Country))
+| extend TorExitNode = SrcIP in (TorExit)
+| summarize Logins = count(), DistinctIPs = dcount(SrcIP), IPs = make_set(SrcIP, 10), Countries = make_set(Country, 10),
+            AnyNewCountry = max(toint(NewCountry)), AnyTor = max(toint(TorExitNode)) by VpnUser, bin(TimeGenerated, 1h)
+| where AnyTor == 1 or AnyNewCountry == 1 or DistinctIPs >= 3
+| order by AnyTor desc, DistinctIPs desc

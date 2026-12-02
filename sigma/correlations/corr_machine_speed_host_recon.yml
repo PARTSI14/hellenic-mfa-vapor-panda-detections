@@ -1,0 +1,62 @@
+title: Host Recon Utility Execution
+id: 7f2b6d8e-4a1c-4e9b-9c3f-9e2b8d6a4c09
+name: base_host_recon_utility
+status: experimental
+description: Base rule - execution of common built-in reconnaissance utilities.
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.discovery
+  - attack.t1082
+  - attack.t1016
+  - attack.t1033
+  - attack.t1087
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\nltest.exe'
+      - '\ipconfig.exe'
+      - '\systeminfo.exe'
+      - '\tasklist.exe'
+      - '\quser.exe'
+      - '\arp.exe'
+      - '\route.exe'
+      - '\netstat.exe'
+      - '\hostname.exe'
+      - '\dsquery.exe'
+      - '\klist.exe'
+      - '\setspn.exe'
+  condition: selection
+level: informational
+---
+title: Machine-Speed Host Reconnaissance Burst (Agentic AI Operator)
+id: 0a4c8e2f-6b3d-4f1a-8e5c-0f3c9e7b5d10
+status: experimental
+description: |
+  Correlates 10+ distinct reconnaissance utilities executed on one host by one user within 2 minutes.
+  Human operators rarely run this many distinct recon tools this fast; AI agent frameworks such as
+  ARTEX (VAPOR PANDA, Oct 2026) run host recon as a scripted burst immediately after access.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+correlation:
+  type: value_count
+  rules:
+    - base_host_recon_utility
+  group-by:
+    - Computer
+    - User
+  timespan: 2m
+  condition:
+    gte: 10
+    field: Image
+falsepositives:
+  - Login scripts, RMM/inventory agents. Exclude their parent process or service account in the base rule.
+level: high

@@ -1,0 +1,38 @@
+title: Svchost.exe Masquerade Outside System Directories (BLOODALCHEMY GameHook Loader)
+id: 5b7e3c1a-2f4d-4c1e-9a77-1d3f0b8e6a01
+status: experimental
+description: |
+  Detects a process named svchost.exe running from a path other than System32/SysWOW64/WinSxS,
+  or whose PE metadata does not match the genuine Windows Service Host. VAPOR PANDA renamed a
+  legitimate GameHook binary to svchost.exe to side-load the BLOODALCHEMY loader
+  (graphics-hook-filter64.dll), per CrowdStrike (Oct 2026).
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.defense-evasion
+  - attack.t1036.005
+  - attack.t1574.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_name:
+    Image|endswith: '\svchost.exe'
+  filter_legit_path:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+      - 'C:\Windows\WinSxS\'
+  selection_metadata_mismatch:
+    Image|endswith: '\svchost.exe'
+    OriginalFileName|exists: true
+  filter_metadata_ok:
+    OriginalFileName: 'svchost.exe'
+  selection_known_hash:
+    Hashes|contains: 'SHA256=49FE70419FD19B81CA8D730A6EF7C1EC71B681D60B390761070D42686C7D2068'
+  condition: (selection_name and not filter_legit_path) or (selection_metadata_mismatch and not filter_metadata_ok) or selection_known_hash
+falsepositives:
+  - Extremely rare. Some broken software installers drop copies of svchost.exe; validate signer.
+level: high

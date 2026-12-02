@@ -1,0 +1,16 @@
+// Title:  Machine-speed Azure control-plane enumeration
+// Why:    One write-up of ARTEX activity cites 27 cloud enumeration events in 23 seconds. Bursts of
+//         read/list operations from a single caller at that rate are a strong agentic-tooling signal.
+// Tables: AzureActivity
+// ATT&CK: T1580, T1526
+let Lookback = 1d;
+let Burst = 30s;
+let MinOps = 25;
+AzureActivity
+| where TimeGenerated > ago(Lookback)
+| where OperationNameValue endswith "/READ" or OperationNameValue has "/list" or OperationNameValue endswith "/action"
+| summarize Ops = count(), DistinctOps = dcount(OperationNameValue), Resources = dcount(_ResourceId),
+            Sample = make_set(OperationNameValue, 15), IPs = make_set(CallerIpAddress, 5)
+            by Caller, bin(TimeGenerated, Burst)
+| where Ops >= MinOps and DistinctOps >= 5
+| order by Ops desc

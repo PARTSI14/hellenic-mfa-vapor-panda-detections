@@ -1,0 +1,30 @@
+title: Graphics-Hook DLL Loaded by Svchost.exe (BLOODALCHEMY Side-Loading)
+id: 8c2d9e4f-6a1b-4f3e-b0c2-2e4a1c9d7b02
+status: experimental
+description: |
+  Detects graphics-hook-filter64.dll (or other graphics-hook-* DLLs used by game-capture software)
+  being loaded by a process named svchost.exe. Genuine Windows service hosts never load game-capture
+  hooks. VAPOR PANDA used this pairing to decrypt and run BLOODALCHEMY (payload graphics-hook_config.bin).
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.defense-evasion
+  - attack.persistence
+  - attack.t1574.001
+logsource:
+  category: image_load
+  product: windows
+detection:
+  selection_dll:
+    ImageLoaded|contains: '\graphics-hook-'
+    ImageLoaded|endswith: '.dll'
+  selection_host:
+    Image|endswith: '\svchost.exe'
+  selection_known_hash:
+    Hashes|contains: 'SHA256=3FB5A9FB3E2CB1D6208966BD4E55D10282D19C7250D827EFA560463D60A12EE4'
+  condition: (selection_dll and selection_host) or selection_known_hash
+falsepositives:
+  - None expected for svchost.exe. OBS/streaming tools legitimately inject graphics-hook DLLs into games, not into svchost.exe.
+level: critical

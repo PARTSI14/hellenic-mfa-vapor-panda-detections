@@ -1,0 +1,23 @@
+// Title:  BLOODALCHEMY / VAPOR PANDA IOC sweep (CrowdStrike published indicators)
+// Why:    Retro-hunt the public indicators across file, process, image-load and network telemetry.
+//         Indicators age quickly; treat a miss as "not seen", not as "not compromised".
+// Tables: DeviceFileEvents, DeviceProcessEvents, DeviceImageLoadEvents, DeviceNetworkEvents
+// Source: https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+let Lookback = 90d;
+let Hashes = dynamic([
+  "49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068",   // GameHook renamed svchost.exe
+  "3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4",   // graphics-hook-filter64.dll
+  "364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab"]);  // graphics-hook_config.bin
+let Domains = dynamic(["nginxmysql.com", "sqlserver-sqlite.com", "ddduuuppp.com"]);
+let IPs = dynamic(["45.153.126.223", "89.46.234.50", "192.121.47.20"]);
+let FileNames = dynamic(["graphics-hook-filter64.dll", "graphics-hook_config.bin"]);
+union
+  (DeviceFileEvents      | where Timestamp > ago(Lookback) | where SHA256 in (Hashes) or FileName in~ (FileNames)
+                         | project Timestamp, DeviceName, Source = "File", Indicator = coalesce(SHA256, FileName), Detail = FolderPath),
+  (DeviceProcessEvents   | where Timestamp > ago(Lookback) | where SHA256 in (Hashes) or FolderPath has @"\ProgramData\artx5v"
+                         | project Timestamp, DeviceName, Source = "Process", Indicator = SHA256, Detail = ProcessCommandLine),
+  (DeviceImageLoadEvents | where Timestamp > ago(Lookback) | where SHA256 in (Hashes) or FileName in~ (FileNames)
+                         | project Timestamp, DeviceName, Source = "ImageLoad", Indicator = coalesce(SHA256, FileName), Detail = InitiatingProcessFolderPath),
+  (DeviceNetworkEvents   | where Timestamp > ago(Lookback) | where RemoteIP in (IPs) or RemoteUrl has_any (Domains)
+                         | project Timestamp, DeviceName, Source = "Network", Indicator = coalesce(RemoteUrl, RemoteIP), Detail = InitiatingProcessFileName)
+| order by Timestamp desc

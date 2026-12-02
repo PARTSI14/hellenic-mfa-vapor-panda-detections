@@ -1,0 +1,49 @@
+title: EDR Sensor Presence Discovery via Process or Folder Enumeration
+id: 9e3b7a1c-5d2f-4e8a-b4c9-5a8d4f2c0e05
+status: experimental
+description: |
+  Detects enumeration aimed at finding out whether an EDR sensor is installed (task list filtering,
+  service queries, folder listing of EDR install paths). VAPOR PANDA instructed its AI agents to find
+  domain hosts WITHOUT the CrowdStrike Falcon sensor and to concentrate follow-on activity there.
+  Covers Falcon plus other common EDRs so the rule stays vendor-neutral.
+references:
+  - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+author: Stelios Partsinevelos
+date: 2026-12-02
+tags:
+  - attack.discovery
+  - attack.t1518.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_tools:
+    - Image|endswith:
+        - '\tasklist.exe'
+        - '\sc.exe'
+        - '\wmic.exe'
+        - '\cmd.exe'
+        - '\powershell.exe'
+        - '\pwsh.exe'
+        - '\findstr.exe'
+        - '\fltmc.exe'
+  selection_edr_strings:
+    CommandLine|contains:
+      - 'CSFalcon'
+      - 'csagent'
+      - 'CrowdStrike'
+      - 'MsSense'
+      - 'SentinelAgent'
+      - 'SentinelOne'
+      - 'CylanceSvc'
+      - 'cb.exe'
+      - 'CarbonBlack'
+      - 'elastic-agent'
+      - 'TaniumClient'
+      - 'xagt'
+      - 'Cortex XDR'
+      - 'cyserver'
+  condition: selection_tools and selection_edr_strings
+falsepositives:
+  - IT inventory / health-check scripts. Baseline the parent process and the account that runs them.
+level: medium

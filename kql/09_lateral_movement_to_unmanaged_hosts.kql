@@ -1,0 +1,25 @@
+// Title:  Admin-protocol connections into hosts that have no EDR sensor
+// Why:    VAPOR PANDA told its agents to find Windows hosts WITHOUT the EDR sensor and concentrated
+//         follow-on activity there. You cannot see process telemetry on those hosts, but you can see
+//         managed hosts connecting to them over SMB / RPC / WinRM / RDP / SSH.
+// Tables: DeviceNetworkEvents, DeviceInfo
+// ATT&CK: T1021, T1518.001
+let Lookback = 7d;
+let AdminPorts = dynamic([22, 135, 445, 3389, 5985, 5986]);
+let InternalRanges = dynamic(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]);
+let ManagedIPs = DeviceNetworkInfo
+    | where Timestamp > ago(Lookback)
+    | mv-expand IPAddresses
+    | extend IP = tostring(IPAddresses.IPAddress)
+    | where isnotempty(IP)
+    | distinct IP;
+DeviceNetworkEvents
+| where Timestamp > ago(Lookback)
+| where ActionType == "ConnectionSuccess" and RemotePort in (AdminPorts)
+| where ipv4_is_in_any_range(RemoteIP, InternalRanges)
+| where RemoteIP !in (ManagedIPs)
+| summarize Connections = count(), Sources = make_set(DeviceName, 20), Ports = make_set(RemotePort),
+            Procs = make_set(InitiatingProcessFileName, 10), Accounts = make_set(InitiatingProcessAccountName, 10),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by RemoteIP
+| order by Connections desc
+// Every row is a host you cannot see into. Either onboard it or explain it.

@@ -1,0 +1,19 @@
+// Title:  Exchange impersonation / FullAccess / transport rule grants
+// Why:    A forged admin token is typically turned into durable mailbox access through
+//         ApplicationImpersonation, FullAccess permissions, forwarding or transport rules.
+// Tables: OfficeActivity (Exchange admin audit)
+// ATT&CK: T1098.002, T1114.003
+let Lookback = 7d;
+let RiskyCmdlets = dynamic([
+    "New-ManagementRoleAssignment", "Add-MailboxPermission", "Add-RecipientPermission",
+    "Set-Mailbox", "New-TransportRule", "Set-TransportRule", "New-InboxRule", "Set-InboxRule",
+    "New-ApplicationAccessPolicy", "Remove-ApplicationAccessPolicy"]);
+OfficeActivity
+| where TimeGenerated > ago(Lookback)
+| where RecordType in ("ExchangeAdmin", "ExchangeItem") and Operation in (RiskyCmdlets)
+| extend Params = tostring(Parameters)
+| where Operation != "Set-Mailbox" or Params has_any ("ForwardingSmtpAddress", "ForwardingAddress", "DeliverToMailboxAndForward")
+| where Operation != "New-ManagementRoleAssignment" or Params has_any ("ApplicationImpersonation", "Mailbox Import Export", "Organization Management")
+| where Operation != "Add-MailboxPermission" or Params has "FullAccess"
+| project TimeGenerated, UserId, ClientIP, Operation, Params, OrganizationName, ResultStatus
+| order by TimeGenerated desc
